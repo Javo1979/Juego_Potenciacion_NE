@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reactor de Potencia</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&family=Orbitron:wght@700&display=swap');
+
+        :root {
+            --primary-color: #0a192f;
+            --secondary-color: #112240;
+            --accent-color: #64ffda;
+            --highlight-color: #ccd6f6;
+            --text-color: #8892b0;
+            --success-color: #64ffda;
+            --error-color: #ff5555;
+        }
+
+        body {
+            background-color: var(--primary-color);
+            color: var(--text-color);
+            font-family: 'Roboto Mono', monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .game-container {
+            background-color: var(--secondary-color);
+            border: 1px solid var(--accent-color);
+            border-radius: 12px;
+            padding: 2rem;
+            width: 100%;
+            max-width: 700px;
+            box-shadow: 0 0 25px rgba(100, 255, 218, 0.1);
+            text-align: center;
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--accent-color);
+            font-size: 2.8rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 15px var(--accent-color);
+        }
+        
+        #info-display {
+            display: flex;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--highlight-color);
+            margin-bottom: 1.5rem;
+            padding: 0.5rem 1rem;
+            border: 1px solid #1d3b5f;
+            background-color: var(--primary-color);
+            border-radius: 4px;
+        }
+        
+        #mision-nombre {
+            color: var(--highlight-color);
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+            height: 30px;
+        }
+
+        #problema {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 1.5rem 0;
+            color: var(--highlight-color);
+        }
+        
+        #signo-selector, #respuesta-valor {
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .signo-btn {
+            font-size: 2rem;
+            font-weight: bold;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 2px solid var(--accent-color);
+            color: var(--primary-color);
+        }
+        .signo-btn.positivo { background-color: var(--success-color); color: var(--primary-color); }
+        .signo-btn.negativo { background-color: var(--error-color); color: white; }
+        .signo-btn:hover:not(:disabled) {
+            transform: scale(1.1);
+        }
+
+        input[type="text"] {
+            background-color: var(--primary-color);
+            border: 2px solid var(--accent-color);
+            color: var(--highlight-color);
+            font-family: 'Roboto Mono', monospace;
+            font-size: 1.5rem;
+            text-align: center;
+            border-radius: 4px;
+            width: 120px;
+            padding: 8px;
+            transition: all 0.2s ease-in-out;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            box-shadow: 0 0 8px var(--accent-color);
+        }
+
+        button {
+            background-color: var(--accent-color);
+            color: var(--primary-color);
+            border: none;
+            border-radius: 5px;
+            padding: 12px 24px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            font-family: 'Orbitron', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin: 0.5rem;
+        }
+
+        button:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 0 10px var(--accent-color);
+        }
+
+        #siguiente-btn {
+            display: none;
+            background-color: var(--highlight-color);
+        }
+        #reiniciar-btn { display: none; }
+        #verificar-btn { display: none; }
+        
+        #feedback {
+            margin-top: 1.5rem;
+            font-size: 1.1rem;
+            height: 30px;
+            font-weight: bold;
+        }
+
+        .feedback-correct { color: var(--success-color); }
+        .feedback-incorrect { color: var(--error-color); }
+        
+        .progress-bar-container {
+            width: 100%;
+            background-color: var(--primary-color);
+            border-radius: 5px;
+            margin-bottom: 1.5rem;
+            border: 1px solid #1d3b5f;
+        }
+
+        #progress-bar {
+            width: 0%;
+            height: 20px;
+            background-color: var(--accent-color);
+            border-radius: 5px;
+            transition: width 0.5s ease-in-out;
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <h1>Reactor de Potencia</h1>
+
+        <div id="info-display">
+            <span id="score">Calificación: 0 / 10</span>
+        </div>
+        
+        <div class="progress-bar-container">
+            <div id="progress-bar"></div>
+        </div>
+        
+        <h3 id="mision-nombre"></h3>
+        <div id="problema"></div>
+        
+        <div id="signo-selector">
+            <p>1. El resultado es:</p>
+            <div>
+                <button class="signo-btn positivo" data-signo="+">+</button>
+                <button class="signo-btn negativo" data-signo="-">-</button>
+            </div>
+        </div>
+        
+        <div id="respuesta-valor" class="hidden">
+            <p>2. El valor es:</p>
+            <input type="text" id="valor-respuesta" placeholder="#">
+        </div>
+        
+        <div class="controls">
+            <button id="verificar-btn">Verificar</button>
+            <button id="siguiente-btn">Siguiente Nivel</button>
+            <button id="reiniciar-btn">Nueva Simulación</button>
+        </div>
+        <div id="feedback"></div>
+    </div>
+
+    <script>
+        const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+        const misiones = [
+            {
+                nombre: "Nivel 1: Base Positiva",
+                generator: () => {
+                    const base = randInt(3, 5);
+                    const exp = randInt(2, 3);
+                    const resultado = Math.pow(base, exp);
+                    return {
+                        problema: `(${base})<sup>${exp}</sup>`,
+                        signoCorrecto: '+',
+                        valorCorrecto: resultado
+                    };
+                }
+            },
+            {
+                nombre: "Nivel 2: Base Negativa, Exponente Impar",
+                generator: () => {
+                    const base = randInt(-4, -2);
+                    const exp = 3;
+                    const resultado = Math.pow(base, exp);
+                    return {
+                        problema: `(${base})<sup>${exp}</sup>`,
+                        signoCorrecto: '-',
+                        valorCorrecto: Math.abs(resultado)
+                    };
+                }
+            },
+            {
+                nombre: "Nivel 3: Base Negativa, Exponente Par",
+                generator: () => {
+                    const base = randInt(-5, -3);
+                    const exp = 2;
+                    const resultado = Math.pow(base, exp);
+                    return {
+                        problema: `(${base})<sup>${exp}</sup>`,
+                        signoCorrecto: '+',
+                        valorCorrecto: Math.abs(resultado)
+                    };
+                }
+            },
+            {
+                nombre: "Nivel 4: Exponente Cero",
+                generator: () => {
+                    const base = randInt(-10, -5);
+                    return {
+                        problema: `(${base})<sup>0</sup>`,
+                        signoCorrecto: '+',
+                        valorCorrecto: 1
+                    };
+                }
+            },
+            {
+                nombre: "Nivel 5: Desafío Mixto",
+                generator: () => {
+                    const base = randInt(-2, -1);
+                    const exp = randInt(4, 6); // Par o impar
+                    const resultado = Math.pow(base, exp);
+                    return {
+                        problema: `(${base})<sup>${exp}</sup>`,
+                        signoCorrecto: resultado > 0 ? '+' : '-',
+                        valorCorrecto: Math.abs(resultado)
+                    };
+                }
+            }
+        ];
+
+        let misionActual = 0;
+        let misionData = {};
+        let puntuacion = 0;
+        
+        const misionNombreDisplay = document.getElementById('mision-nombre');
+        const problemaDiv = document.getElementById('problema');
+        const signoSelectorDiv = document.getElementById('signo-selector');
+        const respuestaValorDiv = document.getElementById('respuesta-valor');
+        const valorRespuestaInput = document.getElementById('valor-respuesta');
+        const feedbackDiv = document.getElementById('feedback');
+        const verificarBtn = document.getElementById('verificar-btn');
+        const siguienteBtn = document.getElementById('siguiente-btn');
+        const reiniciarBtn = document.getElementById('reiniciar-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const scoreDisplay = document.getElementById('score');
+        const signoBtns = document.querySelectorAll('.signo-btn');
+
+        function updateInfoDisplay() {
+            scoreDisplay.textContent = `Calificación: ${puntuacion} / 10`;
+        }
+
+        function updateProgressBar() {
+            const progress = (misionActual / misiones.length) * 100;
+            progressBar.style.width = `${progress}%`;
+        }
+
+        function cargarMision(index) {
+            const mision = misiones[index];
+            misionData = mision.generator();
+            
+            misionNombreDisplay.textContent = mision.nombre;
+            problemaDiv.innerHTML = misionData.problema;
+            valorRespuestaInput.value = '';
+            
+            feedbackDiv.textContent = 'Paso 1: Define el signo del resultado.';
+            feedbackDiv.className = '';
+            
+            signoSelectorDiv.classList.remove('hidden');
+            respuestaValorDiv.classList.add('hidden');
+            verificarBtn.style.display = 'none';
+            siguienteBtn.style.display = 'none';
+            reiniciarBtn.style.display = 'none';
+
+            signoBtns.forEach(btn => btn.disabled = false);
+
+            updateProgressBar();
+            updateInfoDisplay();
+        }
+        
+        signoBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const signoSeleccionado = btn.dataset.signo;
+                signoBtns.forEach(b => b.disabled = true);
+
+                if (signoSeleccionado === misionData.signoCorrecto) {
+                    puntuacion += 1;
+                    feedbackDiv.textContent = '¡Signo correcto! Ahora calcula el valor.';
+                    feedbackDiv.className = 'feedback-correct';
+                } else {
+                    feedbackDiv.textContent = 'Signo incorrecto. ¡Cuidado! Igualmente, calcula el valor.';
+                    feedbackDiv.className = 'feedback-incorrect';
+                }
+                
+                signoSelectorDiv.classList.add('hidden');
+                respuestaValorDiv.classList.remove('hidden');
+                verificarBtn.style.display = 'inline-block';
+                valorRespuestaInput.focus();
+                
+                updateInfoDisplay();
+            });
+        });
+
+        function verificarRespuesta() {
+             if (valorRespuestaInput.value == misionData.valorCorrecto) {
+                puntuacion += 1;
+                feedbackDiv.textContent = '¡Cálculo Exitoso! Reactor estable.';
+                feedbackDiv.className = 'feedback-correct';
+             } else {
+                feedbackDiv.textContent = `Valor incorrecto. El resultado era ${misionData.valorCorrecto}.`;
+                feedbackDiv.className = 'feedback-incorrect';
+             }
+             
+             verificarBtn.style.display = 'none';
+             valorRespuestaInput.disabled = true;
+             
+             if (misionActual < misiones.length - 1) {
+                 siguienteBtn.style.display = 'inline-block';
+             } else {
+                 setTimeout(() => {
+                     misionNombreDisplay.textContent = "¡Simulación Completada!";
+                     problemaDiv.innerHTML = `Calificación Final: ${puntuacion} / 10. ¡Eres un/a maestro/a de la potencia!`;
+                     respuestaValorDiv.classList.add('hidden');
+                     reiniciarBtn.style.display = 'inline-block';
+                     misionActual++;
+                     updateProgressBar();
+                 }, 1500);
+             }
+            updateInfoDisplay();
+        }
+
+        verificarBtn.addEventListener('click', verificarRespuesta);
+        valorRespuestaInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                verificarRespuesta();
+            }
+        });
+
+        siguienteBtn.addEventListener('click', () => {
+            misionActual++;
+            if (misionActual < misiones.length) {
+                cargarMision(misionActual);
+            }
+        });
+
+        reiniciarBtn.addEventListener('click', () => {
+            misionActual = 0;
+            puntuacion = 0;
+            valorRespuestaInput.disabled = false;
+            cargarMision(misionActual);
+        });
+
+        window.onload = () => {
+            cargarMision(misionActual);
+        };
+    </script>
+</body>
+</html>
